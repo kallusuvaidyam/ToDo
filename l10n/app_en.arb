@@ -1,0 +1,396 @@
+{
+  "@@locale": "en",
+  "@@last_modified": "2026-05-19",
+
+  "appName": "Premium Todo",
+  "@appName": {
+    "description": "The name of the application"
+  },
+
+  "appTagline": "Get things done, beautifully.",
+  "@appTagline": {
+    "description": "Short tagline shown on splash / onboarding screens"
+  },
+
+  "greeting_morning": "Good morning",
+  "@greeting_morning": {
+    "description": "Greeting shown between roughly 05:00–11:59"
+  },
+
+  "greeting_afternoon": "Good afternoon",
+  "@greeting_afternoon": {
+    "description": "Greeting shown between roughly 12:00–17:59"
+  },
+
+  "greeting_evening": "Good evening",
+  "@greeting_evening": {
+    "description": "Greeting shown between roughly 18:00–20:59"
+  },
+
+  "greeting_night": "Good evening",
+  "@greeting_night": {
+    "description": "Greeting shown between roughly 21:00–23:59"
+  },
+
+  "greeting_lateNight": "Late night",
+  "@greeting_lateNight": {
+    "description": "Greeting shown between roughly 00:00–04:59"
+  },
+
+  "newTask": "New task",
+  "@newTask": {
+    "description": "Label for the button / FAB that opens the task creation screen"
+  },
+
+  "quickAdd": "Quick Add",
+  "@quickAdd": {
+    "description": "Label for the quick-add bottom sheet trigger"
+  },
+
+  "filterAll": "All",
+  "@filterAll": {
+    "description": "Filter chip label showing all tasks (also reused in Achievements)"
+  },
+
+  "filterToday": "Today",
+  "@filterToday": {
+    "description": "Filter chip label showing only today's tasks"
+  },
+
+  "filterUpcoming": "Upcoming",
+  "@filterUpcoming": {
+    "description": "Filter chip label showing upcoming tasks"
+  },
+
+  "filterCompleted": "Completed",
+  "@filterCompleted": {
+    "description": "Filter chip label showing completed tasks"
+  },
+
+  "filterOverdue": "Overdue",
+  "@filterOverdue": {
+    "description": "Filter chip label showing overdue tasks"
+  },
+
+  "movedToTrash": "Moved to trash",
+  "@movedToTrash": {
+    "description": "Snackbar message after a task is trashed"
+  },
+
+  "archived": "Archived",
+  "@archived": {
+    "description": "Snackbar message after a task is archived"
+  },
+
+  "statToday": "Today",
+  "@statToday": {
+    "description": "Label for the today-count stat card on the home screen"
+  },
+
+  "statOverdue": "Overdue",
+  "@statOverdue": {
+    "description": "Label for the overdue-count stat card on the home screen"
+  },
+
+  "statDone": "Done",
+  "@statDone": {
+    "description": "Label for the completed-count stat card on the home screen"
+  },
+
+  "dayStreak": "{count} day streak",
+  "@dayStreak": {
+    "description": "Current streak label, e.g. '5 day streak'",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+
+  "bestStreak": "Best: {count} days",
+  "@bestStreak": {
+    "description": "All-time best streak label, e.g. 'Best: 12 days'",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+
+  "last30Days": "Last 30 Days",
+  "@last30Days": {
+    "description": "Section header for the 30-day productivity chart"
+  },
+
+  "newTaskTitle": "New task",
+  "@newTaskTitle": {
+    "description": "AppBar title when creating a new task"
+  },
+
+  "editTaskTitle": "Edit task",
+  "@editTaskTitle": {
+    "description": "AppBar title when editing an existing task"
+  },
+
+  "titleLabel": "Title",
+  "@titleLabel": {
+    "description": "Label for the task title input field"
+  },
+
+  "titleHint": "What needs to be done?",
+  "@titleHint": {
+    "description": "Placeholder hint inside the title input field"
+  },
+
+  "notesLabel": "Notes",
+  "@notesLabel": {
+    "description": "Label for the notes / description input field"
+  },
+
+  "notesHint": "Add more details (optional)",
+  "@notesHint": {
+    "description": "Placeholder hint inside the notes input field"
+  },
+
+  "scheduleSection": "Schedule",
+  "@scheduleSection": {
+    "description": "Section header for date / time scheduling options"
+  },
+
+  "dueDateLabel": "Due date",
+  "@dueDateLabel": {
+    "description": "Label for the due date picker row"
+  },
+
+  "reminderLabel": "Reminder",
+  "@reminderLabel": {
+    "description": "Label for the reminder time picker row"
+  },
+
+  "repeatLabel": "Repeat",
+  "@repeatLabel": {
+    "description": "Label for the recurrence/repeat picker row"
+  },
+
+  "prioritySection": "Priority",
+  "@prioritySection": {
+    "description": "Section header for priority selection"
+  },
+
+  "categorySection": "Category",
+  "@categorySection": {
+    "description": "Section header for category selection"
+  },
+
+  "subtasksSection": "Subtasks",
+  "@subtasksSection": {
+    "description": "Section header for the subtasks list"
+  },
+
+  "estimateLabel": "Est. time",
+  "@estimateLabel": {
+    "description": "Label for the time estimate picker row"
+  },
+
+  "addSubtask": "Add subtask",
+  "@addSubtask": {
+    "description": "Button label for adding a new subtask"
+  },
+
+  "saveChanges": "Save changes",
+  "@saveChanges": {
+    "description": "Primary action button label when editing an existing task"
+  },
+
+  "createTask": "Create task",
+  "@createTask": {
+    "description": "Primary action button label when creating a new task"
+  },
+
+  "taskCreated": "Task created",
+  "@taskCreated": {
+    "description": "Snackbar / toast message shown after a task is created"
+  },
+
+  "taskUpdated": "Task updated",
+  "@taskUpdated": {
+    "description": "Snackbar / toast message shown after a task is updated"
+  },
+
+  "notSet": "Not set",
+  "@notSet": {
+    "description": "Placeholder value shown when an optional field (due date, reminder, etc.) has not been set"
+  },
+
+  "achievementsTitle": "Achievements",
+  "@achievementsTitle": {
+    "description": "AppBar / screen title for the Achievements screen"
+  },
+
+  "unlockedAchievements": "{count}/{total} Unlocked",
+  "@unlockedAchievements": {
+    "description": "Summary line showing how many achievements have been unlocked, e.g. '3/10 Unlocked'",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      },
+      "total": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+
+  "filterUnlocked": "Unlocked",
+  "@filterUnlocked": {
+    "description": "Filter chip label showing only unlocked achievements"
+  },
+
+  "filterLocked": "Locked",
+  "@filterLocked": {
+    "description": "Filter chip label showing only locked achievements"
+  },
+
+  "focusTitle": "Focus",
+  "@focusTitle": {
+    "description": "Screen / nav-bar title for the Focus (Pomodoro) screen"
+  },
+
+  "phaseWork": "Focus",
+  "@phaseWork": {
+    "description": "Label for the work / focus phase of a Pomodoro session"
+  },
+
+  "phaseShortBreak": "Short Break",
+  "@phaseShortBreak": {
+    "description": "Label for the short-break phase of a Pomodoro session"
+  },
+
+  "phaseLongBreak": "Long Break",
+  "@phaseLongBreak": {
+    "description": "Label for the long-break phase of a Pomodoro session"
+  },
+
+  "startFocus": "Start Focus",
+  "@startFocus": {
+    "description": "Button label to start a new focus session"
+  },
+
+  "pauseLabel": "Pause",
+  "@pauseLabel": {
+    "description": "Button label to pause a running timer"
+  },
+
+  "resumeLabel": "Resume",
+  "@resumeLabel": {
+    "description": "Button label to resume a paused timer"
+  },
+
+  "skipLabel": "Skip",
+  "@skipLabel": {
+    "description": "Button label to skip the current timer phase"
+  },
+
+  "resetLabel": "Reset",
+  "@resetLabel": {
+    "description": "Button label to reset the current timer to its starting value"
+  },
+
+  "plannerTitle": "Planner",
+  "@plannerTitle": {
+    "description": "Screen / nav-bar title for the Planner screen"
+  },
+
+  "noTasksScheduled": "No tasks scheduled for this day",
+  "@noTasksScheduled": {
+    "description": "Empty state message shown on the Planner when no tasks exist for the selected day"
+  },
+
+  "scheduleTask": "Schedule task",
+  "@scheduleTask": {
+    "description": "Button / action label to schedule a task from the Planner"
+  },
+
+  "navTasks": "Tasks",
+  "@navTasks": {
+    "description": "Bottom navigation bar label for the Tasks (home) tab"
+  },
+
+  "navPlanner": "Planner",
+  "@navPlanner": {
+    "description": "Bottom navigation bar label for the Planner tab"
+  },
+
+  "navFocus": "Focus",
+  "@navFocus": {
+    "description": "Bottom navigation bar label for the Focus tab"
+  },
+
+  "navStats": "Stats",
+  "@navStats": {
+    "description": "Bottom navigation bar label for the Stats tab"
+  },
+
+  "navProfile": "Profile",
+  "@navProfile": {
+    "description": "Bottom navigation bar label for the Profile tab"
+  },
+
+  "cancel": "Cancel",
+  "@cancel": {
+    "description": "Generic cancel button label"
+  },
+
+  "save": "Save",
+  "@save": {
+    "description": "Generic save button label"
+  },
+
+  "delete": "Delete",
+  "@delete": {
+    "description": "Generic delete action label"
+  },
+
+  "restore": "Restore",
+  "@restore": {
+    "description": "Generic restore action label (e.g. restore from trash)"
+  },
+
+  "clear": "Clear",
+  "@clear": {
+    "description": "Generic clear / reset field label"
+  },
+
+  "apply": "Apply",
+  "@apply": {
+    "description": "Generic apply / confirm action label (e.g. apply filters)"
+  },
+
+  "dismiss": "Dismiss",
+  "@dismiss": {
+    "description": "Generic dismiss label for snackbars and banners"
+  },
+
+  "seeAll": "See all",
+  "@seeAll": {
+    "description": "Generic 'see all' link label"
+  },
+
+  "today": "Today",
+  "@today": {
+    "description": "Standalone label for the current day"
+  },
+
+  "tomorrow": "Tomorrow",
+  "@tomorrow": {
+    "description": "Standalone label for the next day"
+  },
+
+  "yesterday": "Yesterday",
+  "@yesterday": {
+    "description": "Standalone label for the previous day"
+  }
+}
