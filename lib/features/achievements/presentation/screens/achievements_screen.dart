@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../shared/extensions/context_extensions.dart';
 import '../../domain/entities/achievement_entity.dart';
+import '../../domain/entities/user_level.dart';
 import '../providers/achievement_provider.dart';
 
 // ---------------------------------------------------------------------------
@@ -66,6 +67,7 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
 
     final int totalCount = achievements.length;
     final int unlockedCount = achievements.where((a) => a.isUnlocked).length;
+    final userLevel = ref.watch(userLevelProvider);
 
     final List<AchievementEntity> filtered = switch (filter) {
       _AchievementFilter.all => achievements,
@@ -84,7 +86,20 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
         children: [
           CustomScrollView(
             slivers: [
-              // ── Progress header ──────────────────────────────────────────
+              // ── Level card ───────────────────────────────────────────────
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    AppSpacing.md,
+                    AppSpacing.lg,
+                    0,
+                  ),
+                  child: _LevelCard(level: userLevel),
+                ),
+              ),
+
+              // ── Achievement progress header ───────────────────────────────
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(
@@ -195,6 +210,137 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
         ),
       ),
       builder: (_) => _AchievementDetailSheet(achievement: achievement),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Level card
+// ---------------------------------------------------------------------------
+
+class _LevelCard extends StatelessWidget {
+  final UserLevel level;
+  const _LevelCard({required this.level});
+
+  @override
+  Widget build(BuildContext context) {
+    final tier = level.frameTier;
+    final hasTier = tier != FrameTier.none;
+    final tierColor = hasTier ? tier.solidColor : context.colors.primary;
+
+    return Card(
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: AppRadius.brXl,
+        side: BorderSide(
+          color: hasTier
+              ? tierColor.withValues(alpha: 0.5)
+              : context.colors.outline.withValues(alpha: 0.22),
+          width: hasTier ? 1.5 : 1,
+        ),
+      ),
+      color: hasTier
+          ? tierColor.withValues(alpha: 0.06)
+          : null,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                // Level badge
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: tierColor.withValues(alpha: 0.15),
+                    border: Border.all(
+                      color: tierColor.withValues(alpha: 0.6),
+                      width: 2,
+                    ),
+                  ),
+                  child: Center(
+                    child: Text(
+                      '${level.level}',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        color: tierColor,
+                      ),
+                    ),
+                  ),
+                ),
+                AppSpacing.hMd,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Level ${level.level} · ${level.title}',
+                        style: context.text.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      if (hasTier) ...[
+                        AppSpacing.vXs,
+                        Row(
+                          children: [
+                            Icon(Icons.shield_rounded,
+                                size: 13, color: tierColor,),
+                            const SizedBox(width: 4),
+                            Text(
+                              '${tier.label} Frame unlocked',
+                              style: context.text.labelSmall?.copyWith(
+                                color: tierColor,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                Text(
+                  '${level.totalXp} XP',
+                  style: context.text.labelMedium?.copyWith(
+                    color: tierColor,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+            AppSpacing.vMd,
+            // XP progress bar
+            ClipRRect(
+              borderRadius: AppRadius.brPill,
+              child: LinearProgressIndicator(
+                value: level.progress,
+                minHeight: 7,
+                backgroundColor: tierColor.withValues(alpha: 0.12),
+                valueColor: AlwaysStoppedAnimation<Color>(tierColor),
+              ),
+            ),
+            AppSpacing.vXs,
+            level.isMaxLevel
+                ? Text(
+                    'Max level reached!',
+                    style: context.text.labelSmall?.copyWith(
+                      color: tierColor,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  )
+                : Text(
+                    '${level.xpInCurrentLevel} / ${level.xpNeededForNextLevel} XP to Level ${level.level + 1}',
+                    style: context.text.labelSmall?.copyWith(
+                      color: context.colors.onSurface.withValues(alpha: 0.55),
+                    ),
+                  ),
+          ],
+        ),
+      ),
     );
   }
 }

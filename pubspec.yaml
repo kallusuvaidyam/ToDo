@@ -66,6 +66,7 @@ dependencies:
   flutter_image_compress: ^2.3.0
   mime: ^1.0.6
   share_plus: ^10.0.3
+  url_launcher: ^6.3.0
 
   # Audio
   just_audio: ^0.9.40

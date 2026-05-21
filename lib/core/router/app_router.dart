@@ -21,6 +21,7 @@ import '../../features/todo/presentation/screens/archived_tasks_screen.dart';
 import '../../features/todo/presentation/screens/home_screen.dart';
 import '../../features/todo/presentation/screens/task_editor_screen.dart';
 import '../../features/todo/presentation/screens/trash_screen.dart';
+// import '../../features/todo/presentation/screens/trash_screen.dart';
 import '../../shared/widgets/app_shell.dart';
 
 class AppRoutes {
@@ -40,8 +41,9 @@ class AppRoutes {
   static const signup = '/signup';
   static const task = '/task';
   static const settings = '/settings';
-  static const trash = '/trash';
   static const archived = '/archived';
+  static const trash = '/trash';
+  static const policy = '/policy';
   static const achievements = '/achievements';
   static const alarm = '/alarm';
   static const alarmSettings = '/alarm-settings';

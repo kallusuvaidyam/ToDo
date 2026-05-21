@@ -32,6 +32,7 @@ class _AlarmSettingsScreenState extends ConsumerState<AlarmSettingsScreen>
   bool _previewing = false;
   bool _batteryOptEnabled = false;
   bool _exactAlarmDenied = false;
+  bool _fullScreenIntentDenied = false;
 
   @override
   void initState() {
@@ -39,6 +40,7 @@ class _AlarmSettingsScreenState extends ConsumerState<AlarmSettingsScreen>
     WidgetsBinding.instance.addObserver(this);
     _checkBatteryOptimization();
     _checkExactAlarmPermission();
+    _checkFullScreenIntent();
   }
 
   Future<void> _checkBatteryOptimization() async {
@@ -53,11 +55,18 @@ class _AlarmSettingsScreenState extends ConsumerState<AlarmSettingsScreen>
     if (mounted) setState(() => _exactAlarmDenied = !status.isGranted);
   }
 
+  Future<void> _checkFullScreenIntent() async {
+    if (!Platform.isAndroid) return;
+    final can = await RingtoneService.instance.canUseFullScreenIntent();
+    if (mounted) setState(() => _fullScreenIntentDenied = !can);
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       _checkBatteryOptimization();
       _checkExactAlarmPermission();
+      _checkFullScreenIntent();
     }
     if (state == AppLifecycleState.paused && _previewing) {
       _stopPreview();
@@ -211,6 +220,15 @@ class _AlarmSettingsScreenState extends ConsumerState<AlarmSettingsScreen>
       body: ListView(
         padding: const EdgeInsets.only(bottom: AppSpacing.huge),
         children: [
+          // ── Full-screen intent warning (Android 14+) ─────────────────────
+          if (_fullScreenIntentDenied)
+            _FullScreenIntentWarningCard(
+              onFix: () async {
+                await openAppSettings();
+                await _checkFullScreenIntent();
+              },
+            ),
+
           // ── Exact alarm permission warning ────────────────────────────────
           if (_exactAlarmDenied)
             _ExactAlarmWarningCard(
@@ -415,6 +433,68 @@ class _VibrationTile extends StatelessWidget {
           ? Icon(Icons.radio_button_checked_rounded, color: cs.primary)
           : const Icon(Icons.radio_button_off_rounded),
       onTap: onTap,
+    );
+  }
+}
+
+class _FullScreenIntentWarningCard extends StatelessWidget {
+  final VoidCallback onFix;
+  const _FullScreenIntentWarningCard({required this.onFix});
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, 0,
+      ),
+      child: Card(
+        color: cs.errorContainer,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.fullscreen_exit_rounded, color: cs.error),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      'Full-Screen Alarm not allowed',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: cs.onErrorContainer,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                'Android 14+ requires explicit permission for alarms to open '
+                'automatically on the lock screen. Without this, alarms will '
+                'only show a silent notification.\n\n'
+                'Tap below → find "Premium Todo" → enable "Allow full-screen '
+                'notifications".',
+                style: TextStyle(
+                  fontSize: 13,
+                  color: cs.onErrorContainer.withValues(alpha: 0.85),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              FilledButton.tonal(
+                onPressed: onFix,
+                style: FilledButton.styleFrom(
+                  backgroundColor: cs.error,
+                  foregroundColor: cs.onError,
+                ),
+                child: const Text('Open App Settings'),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

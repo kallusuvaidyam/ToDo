@@ -205,10 +205,12 @@ class TodoController extends AsyncNotifier<void> {
     result.fold((_) {}, (updated) {
       if (updated.dueDate != null && !updated.isCompleted) {
         unawaited(
-          AlarmService.instance.scheduleAlarm(
-            taskId: updated.id,
-            taskTitle: updated.title,
-            alarmTime: updated.dueDate!,
+          AlarmService.instance.cancelAlarm(updated.id).then((_) =>
+            AlarmService.instance.scheduleAlarm(
+              taskId: updated.id,
+              taskTitle: updated.title,
+              alarmTime: updated.dueDate!,
+            ),
           ),
         );
       } else {

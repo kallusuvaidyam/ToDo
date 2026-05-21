@@ -29,6 +29,11 @@ import '../widgets/todo_list_item.dart';
 // HomeScreen
 // ---------------------------------------------------------------------------
 
+// Riverpod:- App ka data/state(jo data time ke saath change hota hai) ko manage karne ke liye use hota hai.
+// ConsumerStatefulWidget Riverpod ka widget hai. Ye StatefulWidget + ConsumerWidget dono ka combination hota hai.
+// StatefulWidget:- jiska data change ho sakta hai. ex -> counter value change
+// When is a StatefulWidget used? :- jab widget ke andar changing data ho. ex -> form input, animation, timers, toggle button, API loading state, controller handling isme setState Stateless me use nahi hota hai Stateful me use hota hai.
+// ConsumerWidget:- ConsumerWidget Riverpod ka widget hai. Ye provider ka data read/watch karne ke liye use hota hai.
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
@@ -360,6 +365,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
 
       // ── FAB — Quick Add (NLP input) ────────────────────────────────────────
+      // floatingActionButton:- This is the floating button shown at the bottom-right of the screen in Flutter.
       floatingActionButton: _isSelectionMode
           ? null
           : FloatingActionButton.extended(

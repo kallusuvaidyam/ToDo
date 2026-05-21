@@ -241,6 +241,58 @@ const List<AchievementEntity> kAllAchievements = [
     requiredCount: 5,
   ),
 
+  // ── Daily login achievements ─────────────────────────────────────────────
+  AchievementEntity(
+    id: 'daily_visitor',
+    title: 'Daily Visitor',
+    description: 'Open the app 7 days in a row',
+    emoji: '📅',
+    tier: AchievementTier.bronze,
+    requiredCount: 7,
+  ),
+  AchievementEntity(
+    id: 'habit_builder',
+    title: 'Habit Builder',
+    description: 'Open the app 30 days in a row',
+    emoji: '🔁',
+    tier: AchievementTier.silver,
+    requiredCount: 30,
+  ),
+  AchievementEntity(
+    id: 'dedicated_user',
+    title: 'Dedicated User',
+    description: 'Open the app 100 days in a row',
+    emoji: '🏅',
+    tier: AchievementTier.gold,
+    requiredCount: 100,
+  ),
+
+  // ── Level achievements ───────────────────────────────────────────────────
+  AchievementEntity(
+    id: 'level_5',
+    title: 'Bronze Tier',
+    description: 'Reach Level 5',
+    emoji: '🥉',
+    tier: AchievementTier.bronze,
+    requiredCount: 5,
+  ),
+  AchievementEntity(
+    id: 'level_10',
+    title: 'Silver Tier',
+    description: 'Reach Level 10',
+    emoji: '🥈',
+    tier: AchievementTier.silver,
+    requiredCount: 10,
+  ),
+  AchievementEntity(
+    id: 'level_20',
+    title: 'Gold Tier',
+    description: 'Reach Level 20',
+    emoji: '🥇',
+    tier: AchievementTier.gold,
+    requiredCount: 20,
+  ),
+
   // ── Daily-completion achievements ────────────────────────────────────────
   AchievementEntity(
     id: 'perfectionist',

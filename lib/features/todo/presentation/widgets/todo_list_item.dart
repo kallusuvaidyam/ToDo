@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 
 import '../../../../core/constants/app_spacing.dart';
@@ -6,6 +7,10 @@ import '../../../../core/utils/date_formatter.dart';
 import '../../../../shared/extensions/context_extensions.dart';
 import '../../domain/entities/task_priority.dart';
 import '../../domain/entities/todo_entity.dart';
+
+final _minuteTickProvider = StreamProvider<void>(
+  (ref) => Stream.periodic(const Duration(minutes: 1)),
+);
 
 class TodoListItem extends StatelessWidget {
   final TodoEntity todo;
@@ -50,6 +55,7 @@ class TodoListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    debugPrint('[dueDate] title="${todo.title}" → ${todo.dueDate}');
     return Slidable(
       key: ValueKey(todo.id),
       startActionPane: ActionPane(
@@ -116,6 +122,7 @@ class TodoListItem extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+
                         Row(
                           children: [
                             Expanded(
@@ -220,6 +227,11 @@ class TodoListItem extends StatelessWidget {
                       ],
                     ),
                   ),
+                  if (todo.dueDate != null && !todo.isCompleted)
+                    Padding(
+                      padding: const EdgeInsets.only(left: AppSpacing.sm),
+                      child: _CountdownBadge(dueDate: todo.dueDate!),
+                    ),
                 ],
               ),
             ),
@@ -355,6 +367,36 @@ class _SubtaskProgress extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _CountdownBadge extends ConsumerWidget {
+  final DateTime dueDate;
+  const _CountdownBadge({required this.dueDate});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(_minuteTickProvider);
+    final remaining = dueDate.difference(DateTime.now());
+    if (remaining.isNegative) return const SizedBox.shrink();
+
+    final String label;
+    if (remaining.inDays >= 1) {
+      label = '${remaining.inDays}d ${remaining.inHours % 24}h';
+    } else if (remaining.inHours >= 1) {
+      label = '${remaining.inHours}h ${remaining.inMinutes % 60}m';
+    } else if (remaining.inMinutes >= 1) {
+      label = '${remaining.inMinutes}m';
+    } else {
+      label = '<1m';
+    }
+
+    return Text(
+      label,
+      style: context.text.labelSmall?.copyWith(
+        color: context.colors.onSurface.withValues(alpha: 0.5),
+      ),
     );
   }
 }

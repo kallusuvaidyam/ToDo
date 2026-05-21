@@ -1,5 +1,6 @@
 package com.premium.todo
 
+import android.app.NotificationManager
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
@@ -141,6 +142,18 @@ class MainActivity : FlutterActivity() {
                         } catch (e: Exception) {
                             result.error("SCREEN_ERROR", e.message, null)
                         }
+                    }
+
+                    // Android 14+ only: check if USE_FULL_SCREEN_INTENT is granted.
+                    // Returns true on older OS versions (permission is auto-granted).
+                    "canUseFullScreenIntent" -> {
+                        val can = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                            val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+                            nm.canUseFullScreenIntent()
+                        } else {
+                            true
+                        }
+                        result.success(can)
                     }
 
                     else -> result.notImplemented()

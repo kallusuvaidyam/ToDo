@@ -14,6 +14,7 @@ import 'core/constants/app_constants.dart';
 import 'core/services/alarm_service.dart';
 import 'core/services/crash_analytics_service.dart';
 import 'core/services/notification_service.dart';
+import 'core/services/user_level_service.dart';
 import 'core/utils/app_logger.dart';
 import 'features/auth/presentation/providers/auth_provider.dart';
 import 'features/categories/presentation/providers/category_provider.dart';
@@ -96,6 +97,9 @@ Future<void> main() async {
 
     // ── Shared preferences ──────────────────────────────────────────────────
     final prefs = await SharedPreferences.getInstance();
+
+    // Track daily logins for the gamification level system.
+    await UserLevelService(prefs).recordLogin();
 
     // ── Services ────────────────────────────────────────────────────────────
     await NotificationService.instance.init(

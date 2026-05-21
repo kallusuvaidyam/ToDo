@@ -62,4 +62,14 @@ class RingtoneService {
       await _channel.invokeMethod<void>('keepScreenOn', {'keep': keep});
     } on PlatformException catch (_) {}
   }
+
+  /// Returns false on Android 14+ if the USE_FULL_SCREEN_INTENT permission
+  /// has not been granted by the user. Always true on older OS versions.
+  Future<bool> canUseFullScreenIntent() async {
+    try {
+      return await _channel.invokeMethod<bool>('canUseFullScreenIntent') ?? true;
+    } on PlatformException catch (_) {
+      return true;
+    }
+  }
 }

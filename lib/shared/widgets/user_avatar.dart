@@ -1,7 +1,9 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../features/achievements/domain/entities/user_level.dart';
 import '../extensions/context_extensions.dart';
 
 class UserAvatar extends StatelessWidget {
@@ -9,6 +11,8 @@ class UserAvatar extends StatelessWidget {
   final String? photoUrl;
   final double radius;
   final double? fontSize;
+  /// When set, draws an animated gradient ring matching the level frame tier.
+  final FrameTier? frameTier;
 
   const UserAvatar({
     super.key,
@@ -16,6 +20,7 @@ class UserAvatar extends StatelessWidget {
     this.photoUrl,
     required this.radius,
     this.fontSize,
+    this.frameTier,
   });
 
   @override
@@ -37,15 +42,27 @@ class UserAvatar extends StatelessWidget {
           : null,
     );
 
-    if (imageProvider == null) return avatar;
+    Widget content;
+    if (imageProvider == null) {
+      content = avatar;
+    } else {
+      content = Material(
+        color: Colors.transparent,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: () => _showPreview(context, imageProvider),
+          child: avatar,
+        ),
+      );
+    }
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: () => _showPreview(context, imageProvider),
-        child: avatar,
-      ),
+    final tier = frameTier;
+    if (tier == null || tier == FrameTier.none) return content;
+
+    return _FramedAvatar(
+      tier: tier,
+      radius: radius,
+      child: content,
     );
   }
 
@@ -92,4 +109,101 @@ class UserAvatar extends StatelessWidget {
       ),
     );
   }
+}
+
+// ---------------------------------------------------------------------------
+// Animated gradient frame ring
+// ---------------------------------------------------------------------------
+
+class _FramedAvatar extends StatefulWidget {
+  final FrameTier tier;
+  final double radius;
+  final Widget child;
+
+  const _FramedAvatar({
+    required this.tier,
+    required this.radius,
+    required this.child,
+  });
+
+  @override
+  State<_FramedAvatar> createState() => _FramedAvatarState();
+}
+
+class _FramedAvatarState extends State<_FramedAvatar>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 3),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = widget.tier.gradientColors;
+    final borderWidth = widget.tier == FrameTier.diamond ? 3.5 : 3.0;
+    final size = (widget.radius + borderWidth + 2) * 2;
+
+    return AnimatedBuilder(
+      animation: _ctrl,
+      builder: (_, child) {
+        return CustomPaint(
+          painter: _GradientRingPainter(
+            colors: colors,
+            rotation: _ctrl.value * 2 * math.pi,
+            strokeWidth: borderWidth,
+          ),
+          child: SizedBox(
+            width: size,
+            height: size,
+            child: Center(child: child),
+          ),
+        );
+      },
+      child: widget.child,
+    );
+  }
+}
+
+class _GradientRingPainter extends CustomPainter {
+  final List<Color> colors;
+  final double rotation;
+  final double strokeWidth;
+
+  const _GradientRingPainter({
+    required this.colors,
+    required this.rotation,
+    required this.strokeWidth,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final gradient = SweepGradient(
+      colors: colors,
+      startAngle: rotation,
+      endAngle: rotation + 2 * math.pi,
+    );
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..shader = gradient.createShader(rect);
+
+    canvas.drawCircle(rect.center, (size.width / 2) - strokeWidth / 2, paint);
+  }
+
+  @override
+  bool shouldRepaint(_GradientRingPainter old) =>
+      old.rotation != rotation || old.colors != colors;
 }

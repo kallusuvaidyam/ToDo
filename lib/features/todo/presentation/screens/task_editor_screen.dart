@@ -90,7 +90,16 @@ class _TaskEditorScreenState extends ConsumerState<TaskEditorScreen> {
     super.dispose();
   }
 
+  bool get _canSave =>
+      _title.text.trim().isNotEmpty &&
+      _priority != TaskPriority.none &&
+      _dueDate != null &&
+      _dueTime != null;
+
   void _onTitleChanged() {
+    // Always rebuild so the Create/Save button enables or disables correctly.
+    setState(() {});
+
     final text = _title.text;
     if (text.length < 10 || _nlpDismissed) {
       if (_nlpSuggestion != null) {
@@ -172,13 +181,29 @@ class _TaskEditorScreenState extends ConsumerState<TaskEditorScreen> {
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
 
-    // Date and time are required
+    // Date and time are required (belt-and-suspenders; button is also disabled).
     if (_dueDate == null) {
       context.showSnack('Please select a due date', isError: true);
       return;
     }
     if (_dueTime == null) {
       context.showSnack('Please select a due time', isError: true);
+      return;
+    }
+
+    // Reject past date+time combination.
+    final combined = DateTime(
+      _dueDate!.year,
+      _dueDate!.month,
+      _dueDate!.day,
+      _dueTime!.hour,
+      _dueTime!.minute,
+    );
+    if (combined.isBefore(DateTime.now())) {
+      context.showSnack(
+        'Due date & time cannot be in the past — please pick a future time',
+        isError: true,
+      );
       return;
     }
 
@@ -276,23 +301,54 @@ class _TaskEditorScreenState extends ConsumerState<TaskEditorScreen> {
       lastDate: now.add(const Duration(days: 365 * 5)),
     );
     if (picked != null) {
+      final pickedDay = DateTime(picked.year, picked.month, picked.day);
+      // If the user switched to today and the previously selected time is
+      // already in the past, clear it so they are forced to pick a valid time.
+      final timeIsStale = _dueTime != null &&
+          pickedDay == today &&
+          DateTime(picked.year, picked.month, picked.day,
+                  _dueTime!.hour, _dueTime!.minute,)
+              .isBefore(now);
       setState(() {
         _dueDate = picked;
-        // Re-check NLP banner validity after manual set
-        _onTitleChanged();
+        if (timeIsStale) _dueTime = null;
       });
+      // Auto-open time picker after date is chosen if time isn't set yet.
+      if (_dueTime == null && mounted) {
+        await _pickDueTime();
+      }
     }
   }
 
   Future<void> _pickDueTime() async {
+    final now = DateTime.now();
     final initial = _dueTime ?? TimeOfDay.now();
     final time = await showTimePicker(context: context, initialTime: initial);
-    if (time != null) {
-      setState(() {
-        _dueTime = time;
-        _onTitleChanged();
-      });
+    if (time == null) return;
+
+    // Reject times in the past when today is selected.
+    if (_dueDate != null) {
+      final today = DateTime(now.year, now.month, now.day);
+      final selected = DateTime(
+        _dueDate!.year, _dueDate!.month, _dueDate!.day,
+        time.hour, time.minute,
+      );
+      final isToday = DateTime(_dueDate!.year, _dueDate!.month, _dueDate!.day)
+          == today;
+      if (isToday && selected.isBefore(now)) {
+        if (mounted) {
+          context.showSnack(
+            'Please select a future time — ${time.format(context)} has already passed',
+            isError: true,
+          );
+        }
+        return;
+      }
     }
+
+    setState(() {
+      _dueTime = time;
+    });
   }
 
   Future<void> _pickReminder() async {
@@ -693,9 +749,26 @@ class _TaskEditorScreenState extends ConsumerState<TaskEditorScreen> {
             AppButton(
               label: _isEdit ? 'Save changes' : 'Create task',
               icon: Icons.check_rounded,
-              onPressed: _save,
+              onPressed: _canSave ? _save : null,
               isLoading: _loading,
             ),
+            if (!_canSave && !_isEdit) ...[
+              AppSpacing.vSm,
+              Text(
+                _title.text.trim().isEmpty
+                    ? 'Title required'
+                    : _priority == TaskPriority.none
+                        ? 'Select a priority to continue'
+                        : _dueDate == null
+                            ? 'Select a due date to continue'
+                            : 'Select a due time to continue',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Theme.of(context).colorScheme.error.withValues(alpha: 0.65),
+                ),
+              ),
+            ],
             AppSpacing.vXl,
           ],
         ),

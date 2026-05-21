@@ -1,11 +1,57 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/services/user_level_service.dart';
 import '../../domain/entities/achievement_entity.dart';
+import '../../domain/entities/user_level.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../todo/data/models/todo_model.dart';
 import '../../../todo/presentation/providers/todo_provider.dart';
 import '../../../focus/presentation/providers/focus_provider.dart'
     show focusSessionsCountProvider;
+
+// ---------------------------------------------------------------------------
+// UserLevelService provider
+// ---------------------------------------------------------------------------
+
+final userLevelServiceProvider = Provider<UserLevelService>((ref) {
+  return UserLevelService(ref.watch(sharedPrefsProvider));
+});
+
+// ---------------------------------------------------------------------------
+// Login streak / total login days
+// ---------------------------------------------------------------------------
+
+final loginStreakProvider = Provider<int>((ref) {
+  return ref.watch(userLevelServiceProvider).loginStreak;
+});
+
+final totalLoginDaysProvider = Provider<int>((ref) {
+  return ref.watch(userLevelServiceProvider).totalLoginDays;
+});
+
+// ---------------------------------------------------------------------------
+// userLevelProvider — computes XP from all sources and returns UserLevel
+// ---------------------------------------------------------------------------
+
+final userLevelProvider = Provider<UserLevel>((ref) {
+  final rawAsync    = ref.watch(_allTodosRawProvider);
+  final totalLogins = ref.watch(totalLoginDaysProvider);
+  final allRaw      = rawAsync.valueOrNull ?? const [];
+
+  // XP from completed tasks (10 per task, +10 bonus for high priority)
+  int taskXp = 0;
+  for (final t in allRaw) {
+    final completions = t.completionHistory.length + (t.completedAt != null ? 1 : 0);
+    taskXp += completions * 10;
+  }
+
+  // XP from daily logins (5 per day)
+  final loginXp = totalLogins * 5;
+
+  final totalXp = taskXp + loginXp;
+  return UserLevel.fromXP(totalXp);
+});
 
 // ---------------------------------------------------------------------------
 // Internal helper: all todos from the raw Hive box (including completed,
@@ -344,6 +390,11 @@ final achievementsProvider = Provider<List<AchievementEntity>>((ref) {
   final maxFocusMinutesInDay =
       focusByDay.values.fold<int>(0, (a, b) => a > b ? a : b);
 
+  // Login streak for login-based achievements
+  final loginStreak = ref.watch(loginStreakProvider);
+  // Current level for level-based achievements
+  final userLevel   = ref.watch(userLevelProvider);
+
   // ── Build enriched list ───────────────────────────────────────────────────
   final enriched = kAllAchievements.map((achievement) {
     final int count;
@@ -406,6 +457,20 @@ final achievementsProvider = Provider<List<AchievementEntity>>((ref) {
       // Deep work
       case 'deep_worker':
         count = maxFocusMinutesInDay;
+        break;
+
+      // Daily login streak
+      case 'daily_visitor':
+      case 'habit_builder':
+      case 'dedicated_user':
+        count = loginStreak;
+        break;
+
+      // Level achievements
+      case 'level_5':
+      case 'level_10':
+      case 'level_20':
+        count = userLevel.level;
         break;
 
       default:

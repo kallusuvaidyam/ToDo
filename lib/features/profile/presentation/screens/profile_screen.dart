@@ -11,6 +11,8 @@ import '../../../../core/utils/validators.dart';
 import '../../../../shared/extensions/context_extensions.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/user_avatar.dart';
+import '../../../achievements/domain/entities/user_level.dart';
+import '../../../achievements/presentation/providers/achievement_provider.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -111,6 +113,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(currentUserProvider);
+    final level = ref.watch(userLevelProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('Profile')),
       body: ListView(
@@ -125,6 +128,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   photoUrl: _photoPath,
                   radius: 48,
                   fontSize: context.text.displayMedium?.fontSize,
+                  frameTier: level.frameTier,
                 ),
                 Positioned(
                   right: -4,
@@ -152,6 +156,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
           ),
           AppSpacing.vMd,
+          // Level badge
+          Center(
+            child: _LevelBadge(level: level),
+          ),
+          AppSpacing.vXs,
           Center(
             child: TextButton.icon(
               onPressed: _pickingImage ? null : _pickPhoto,
@@ -191,4 +200,59 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
 extension on String {
   String ifEmpty(String fallback) => isEmpty ? fallback : this;
+}
+
+class _LevelBadge extends StatelessWidget {
+  final UserLevel level;
+  const _LevelBadge({required this.level});
+
+  @override
+  Widget build(BuildContext context) {
+    final hasTier = level.frameTier != FrameTier.none;
+    final color = hasTier
+        ? level.frameTier.solidColor
+        : Theme.of(context).colorScheme.primary;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: color.withValues(alpha: 0.45)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.military_tech_rounded, size: 15, color: color),
+          const SizedBox(width: 5),
+          Text(
+            'Level ${level.level} · ${level.title}',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: color,
+            ),
+          ),
+          if (hasTier) ...[
+            const SizedBox(width: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.18),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Text(
+                level.frameTier.label,
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                  color: color,
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 }
